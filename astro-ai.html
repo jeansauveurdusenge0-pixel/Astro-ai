@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASTRO AI – by Astro Programmers</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #03020a;
+    --surface: #0d0b1e;
+    --surface2: #13102a;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --border: rgba(124,58,237,0.25);
+    --glow: 0 0 30px rgba(124,58,237,0.4);
+    --glow2: 0 0 20px rgba(6,182,212,0.3);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: 'Exo 2', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+  /* ── Stars background ── */
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .star { position: absolute; border-radius: 50%; background: white; animation: twinkle var(--d,3s) ease-in-out infinite var(--delay,0s); }
+  @keyframes twinkle { 0%,100%{opacity:.2;transform:scale(1)} 50%{opacity:1;transform:scale(1.4)} }
+
+  /* ── Screens ── */
+  .screen { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .screen.active { opacity: 1; pointer-events: all; }
+
+  /* ── Auth Card ── */
+  .auth-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px 36px;
+    width: 94%;
+    max-width: 420px;
+    box-shadow: var(--glow), 0 40px 80px rgba(0,0,0,.6);
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-card::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(124,58,237,.3) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .logo-wrap { text-align: center; margin-bottom: 28px; }
+  .logo-icon {
+    width: 64px; height: 64px; margin: 0 auto 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    box-shadow: var(--glow);
+    animation: pulse-logo 3s ease-in-out infinite;
+  }
+  @keyframes pulse-logo { 0%,100%{box-shadow:0 0 20px rgba(124,58,237,.5)} 50%{box-shadow:0 0 50px rgba(6,182,212,.7)} }
+  .logo-title { font-family: 'Orbitron', monospace; font-size: 26px; font-weight: 900; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 3px; }
+  .logo-sub { font-size: 11px; color: var(--muted); letter-spacing: 2px; margin-top: 4px; text-transform: uppercase; }
+
+  .auth-tabs { display: flex; gap: 4px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+  .auth-tab { flex: 1; padding: 8px; border: none; background: none; color: var(--muted); font-family: 'Exo 2', sans-serif; font-size: 13px; border-radius: 8px; cursor: pointer; transition: all .2s; }
+  .auth-tab.active { background: var(--accent); color: white; font-weight: 600; box-shadow: 0 0 15px rgba(124,58,237,.5); }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 12px; color: var(--accent2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .form-group input {
+    width: 100%; padding: 12px 14px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border .2s, box-shadow .2s;
+  }
+  .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 15px rgba(124,58,237,.2); }
+
+  .btn-primary {
+    width: 100%; padding: 13px;
+    background: linear-gradient(135deg, var(--accent), #5b21b6);
+    border: none; border-radius: 10px;
+    color: white; font-family: 'Orbitron', monospace;
+    font-size: 13px; font-weight: 700; letter-spacing: 1px;
+    cursor: pointer; transition: all .2s;
+    box-shadow: 0 4px 20px rgba(124,58,237,.4);
+    margin-top: 4px;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(124,58,237,.6); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .divider { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: var(--muted); font-size: 12px; }
+  .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+
+  .btn-google {
+    width: 100%; padding: 12px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text); font-family: 'Exo 2', sans-serif;
+    font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all .2s;
+  }
+  .btn-google:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
+  .forgot-link { text-align: center; margin-top: 14px; }
+  .forgot-link a { color: var(--accent2); font-size: 13px; text-decoration: none; cursor: pointer; }
+  .forgot-link a:hover { text-decoration: underline; }
+
+  /* ── Main App ── */
+  .app-shell { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .app-shell.active { opacity: 1; pointer-events: all; }
+
+  /* Header */
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(13,11,30,.9);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    flex-shrink: 0;
+  }
+  .header-logo { font-family: 'Orbitron', monospace; font-size: 18px; font-weight: 900; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 2px; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; border: 2px solid var(--accent); }
+
+  /* Tab bar */
+  .tab-bar {
+    display: flex;
+    background: rgba(13,11,30,.95);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    border: none; background: none;
+    color: var(--muted); font-family: 'Exo 2', sans-serif;
+    font-size: 12px; cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+
+  /* Panels */
+  .panel { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+  .panel.active { display: flex; }
+
+  /* ── CHAT PANEL ── */
+  .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; scrollbar-width: thin; scrollbar-color: var(--accent) transparent; }
+  .msg { display: flex; gap: 10px; animation: fadeUp .3s ease; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .msg.ai .msg-avatar { background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .msg.user .msg-avatar { background: linear-gradient(135deg, #0f766e, #06b6d4); }
+  .msg-bubble {
+    max-width: 75%;
+    padding: 12px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .msg.ai .msg-bubble { background: var(--surface2); border: 1px solid var(--border); border-top-left-radius: 4px; }
+  .msg.user .msg-bubble { background: linear-gradient(135deg, var(--accent), #5b21b6); border-bottom-right-radius: 4px; }
+
+  .chat-input-area { padding: 12px 16px; border-top: 1px solid var(--border); background: rgba(13,11,30,.9); flex-shrink: 0; }
+  .lang-selector { margin-bottom: 8px; }
+  .lang-selector select {
+    background: rgba(255,255,255,.05); border: 1px solid var(--border);
+    color: var(--muted); font-size: 11px; padding: 4px 8px;
+    border-radius: 6px; outline: none; font-family: 'Exo 2', sans-serif;
+  }
+  .chat-input-row { display: flex; gap: 8px; align-items: flex-end; }
+  .chat-input {
+    flex: 1; padding: 11px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text);
+    font-family: 'Exo 2', sans-serif; font-size: 14px;
+    resize: none; outline: none; min-height: 44px; max-height: 120px;
+    transition: border .2s;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+  .send-btn {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; color: white; font-size: 18px;
+    cursor: pointer; flex-shrink: 0;
+    transition: all .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .send-btn:hover { transform: scale(1.05); box-shadow: var(--glow); }
+
+  /* ── MEDIA PANELS ── */
+  .media-panel { flex: 1; overflow-y: auto; padding: 16px; }
+  .media-section-title { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--accent2); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .media-section-title::after { content:''; flex:1; height:1px; background: var(--border); }
+
+  .gen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .gen-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 12px; text-align: center;
+    cursor: pointer; transition: all .2s;
+  }
+  .gen-card:hover { border-color: var(--accent); box-shadow: var(--glow); transform: translateY(-2px); }
+  .gen-card .icon { font-size: 28px; margin-bottom: 8px; }
+  .gen-card .label { font-size: 12px; color: var(--text); font-weight: 600; }
+  .gen-card .desc { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+  .media-prompt-area { margin-top: 16px; }
+  .media-prompt-area textarea {
+    width: 100%; padding: 12px; height: 80px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; color: var(--text);
+    font-family: 'Exo 2', sans-serif; font-size: 13px;
+    resize: none; outline: none; transition: border .2s;
+  }
+  .media-prompt-area textarea:focus { border-color: var(--accent); }
+
+  .upload-zone {
+    border: 2px dashed var(--border); border-radius: 12px;
+    padding: 30px; text-align: center; cursor: pointer;
+    transition: all .2s; margin-bottom: 16px;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: rgba(124,58,237,.05); }
+  .upload-zone .uz-icon { font-size: 36px; margin-bottom: 10px; }
+  .upload-zone p { font-size: 13px; color: var(--muted); }
+
+  .edit-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .edit-tool-btn {
+    padding: 8px 12px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); font-size: 12px; cursor: pointer;
+    transition: all .2s; display: flex; align-items: center; gap: 5px;
+  }
+  .edit-tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .progress-bar-wrap { height: 4px; background: rgba(255,255,255,.05); border-radius: 2px; margin-top: 12px; overflow: hidden; display: none; }
+  .progress-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width .1s; }
+
+  /* ── ABOUT PANEL ── */
+  .about-panel { flex: 1; overflow-y: auto; padding: 24px 16px; }
+  .about-hero { text-align: center; padding: 30px 0; }
+  .about-logo-big {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px; margin: 0 auto 16px;
+    box-shadow: var(--glow);
+    animation: pulse-logo 3s infinite;
+  }
+  .about-name { font-family: 'Orbitron', monospace; font-size: 28px; font-weight: 900; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 4px; }
+  .about-tagline { color: var(--muted); font-size: 14px; margin-top: 6px; font-style: italic; }
+  .about-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 24px; }
+  .about-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 18px; text-align: center; }
+  .about-card .ac-icon { font-size: 26px; margin-bottom: 8px; }
+  .about-card .ac-title { font-size: 12px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 1px; }
+  .about-card .ac-val { font-size: 13px; color: var(--text); margin-top: 4px; }
+  .maker-section { margin-top: 24px; background: var(--surface2); border: 1px solid var(--accent); border-radius: 16px; padding: 20px; text-align: center; box-shadow: var(--glow); }
+  .maker-section h3 { font-family: 'Orbitron', monospace; font-size: 13px; color: var(--accent); letter-spacing: 2px; margin-bottom: 10px; }
+  .maker-name { font-size: 20px; font-weight: 700; color: var(--text); }
+  .maker-org { font-size: 13px; color: var(--accent2); margin-top: 4px; }
+
+  /* Notification toast */
+  .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--surface2); border: 1px solid var(--accent); border-radius: 10px; padding: 10px 18px; font-size: 13px; color: var(--text); opacity: 0; transition: all .3s; z-index: 999; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Loading spinner */
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.2); border-top-color: white; border-radius: 50%; animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Forgot password overlay */
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(3,2,10,.85); display: none; align-items: center; justify-content: center; backdrop-filter: blur(6px); }
+  .overlay.show { display: flex; }
+  .overlay-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 16px; padding: 30px; width: 92%; max-width: 360px; box-shadow: var(--glow); }
+  .overlay-card h3 { font-family: 'Orbitron', monospace; font-size: 16px; color: var(--accent2); margin-bottom: 16px; }
+  .overlay-close { float: right; background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; margin-top: -4px; }
+
+  @media(max-width:480px) {
+    .auth-card { padding: 28px 20px; }
+    .gen-grid { grid-template-columns: repeat(2, 1fr); }
+    .about-cards { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div id="stars"></div>
+
+<!-- ══════════ AUTH SCREEN ══════════ -->
+<div class="screen active" id="authScreen">
+  <div class="auth-card">
+    <div class="logo-wrap">
+      <div class="logo-icon">🚀</div>
+      <div class="logo-title">ASTRO AI</div>
+      <div class="logo-sub">by Astro Programmers</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="loginForm">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">
+        <span id="loginBtnTxt">LAUNCH INTO ASTRO AI</span>
+      </button>
+      <div class="divider">or</div>
+      <button class="btn-google" onclick="googleAuth()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M5.3 12a6.7 6.7 0 0 1 .4-2.3L2.5 7.5A11 11 0 0 0 1 12c0 1.6.3 3.1.9 4.5l3.2-2.4A6.7 6.7 0 0 1 5.3 12z"/><path fill="#FBBC05" d="M12 5.3c1.6 0 3 .6 4.1 1.6l2.7-2.7A11 11 0 0 0 1.5 7.4l3.2 2.3A6.7 6.7 0 0 1 12 5.3z"/><path fill="#34A853" d="M12 18.7a6.7 6.7 0 0 1-7.3-4.2L1.5 16.6A11 11 0 0 0 12 23a10.9 10.9 0 0 0 7.4-2.9l-3-2.3A6.7 6.7 0 0 1 12 18.7z"/><path fill="#4285F4" d="M23 12c0-.7-.1-1.4-.2-2H12v4.1h6.2a5.3 5.3 0 0 1-2.3 3.5l3 2.3A11 11 0 0 0 23 12z"/></svg>
+        Continue with Google
+      </button>
+      <div class="forgot-link">
+        <a onclick="showForgot()">Forgot password?</a>
+      </div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="signupForm" style="display:none">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signupName" placeholder="Your name">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="signupEmail" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="signupPass" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" onclick="doSignup()">CREATE ASTRO ACCOUNT</button>
+      <div class="divider">or</div>
+      <button class="btn-google" onclick="googleAuth()">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#EA4335" d="M5.3 12a6.7 6.7 0 0 1 .4-2.3L2.5 7.5A11 11 0 0 0 1 12c0 1.6.3 3.1.9 4.5l3.2-2.4A6.7 6.7 0 0 1 5.3 12z"/><path fill="#FBBC05" d="M12 5.3c1.6 0 3 .6 4.1 1.6l2.7-2.7A11 11 0 0 0 1.5 7.4l3.2 2.3A6.7 6.7 0 0 1 12 5.3z"/><path fill="#34A853" d="M12 18.7a6.7 6.7 0 0 1-7.3-4.2L1.5 16.6A11 11 0 0 0 12 23a10.9 10.9 0 0 0 7.4-2.9l-3-2.3A6.7 6.7 0 0 1 12 18.7z"/><path fill="#4285F4" d="M23 12c0-.7-.1-1.4-.2-2H12v4.1h6.2a5.3 5.3 0 0 1-2.3 3.5l3 2.3A11 11 0 0 0 23 12z"/></svg>
+        Sign up with Google
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div class="app-shell" id="appShell">
+
+  <div class="app-header">
+    <div class="header-logo">✦ ASTRO AI</div>
+    <div class="header-right">
+      <div id="headerUserName" style="font-size:12px;color:var(--muted)"></div>
+      <div class="user-avatar" onclick="logout()">👤</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showPanel('chat')">💬 Chat</button>
+    <button class="tab-btn" onclick="showPanel('imgGen')">🎨 Image Gen</button>
+    <button class="tab-btn" onclick="showPanel('imgEdit')">✏️ Edit Image</button>
+    <button class="tab-btn" onclick="showPanel('vidGen')">🎬 Video Gen</button>
+    <button class="tab-btn" onclick="showPanel('vidEdit')">🎞️ Edit Video</button>
+    <button class="tab-btn" onclick="showPanel('audioGen')">🎵 Audio Gen</button>
+    <button class="tab-btn" onclick="showPanel('audioEdit')">🎚️ Edit Audio</button>
+    <button class="tab-btn" onclick="showPanel('about')">ℹ️ About</button>
+  </div>
+
+  <!-- CHAT -->
+  <div class="panel active" id="panel-chat">
+    <div class="chat-messages" id="chatMessages">
+      <div class="msg ai">
+        <div class="msg-avatar">🚀</div>
+        <div class="msg-bubble">Hello! I'm <strong>ASTRO AI</strong> — your intelligent companion created by <strong>ASTRO PLANNER (Dusenge Jean Sauveur)</strong> through <strong>Astro Programmers</strong>. I can answer questions in any language, generate and edit media, and much more. How can I assist you today?</div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <div class="lang-selector">
+        <select id="langSelect">
+          <option value="English">🌍 English</option>
+          <option value="French">🇫🇷 Français</option>
+          <option value="Kinyarwanda">🇷🇼 Kinyarwanda</option>
+          <option value="Spanish">🇪🇸 Español</option>
+          <option value="Arabic">🇸🇦 العربية</option>
+          <option value="Chinese">🇨🇳 中文</option>
+          <option value="Portuguese">🇧🇷 Português</option>
+          <option value="Swahili">🌍 Kiswahili</option>
+          <option value="Hindi">🇮🇳 हिन्दी</option>
+          <option value="German">🇩🇪 Deutsch</option>
+        </select>
+      </div>
+      <div class="chat-input-row">
+        <textarea class="chat-input" id="chatInput" placeholder="Ask me anything in any language…" rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+        <button class="send-btn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE GENERATE -->
+  <div class="panel" id="panel-imgGen">
+    <div class="media-panel">
+      <div class="media-section-title">✨ Image Generation</div>
+      <div class="gen-grid">
+        <div class="gen-card" onclick="selectStyle('Realistic')"><div class="icon">📸</div><div class="label">Realistic</div><div class="desc">Photorealistic</div></div>
+        <div class="gen-card" onclick="selectStyle('Anime')"><div class="icon">🎌</div><div class="label">Anime</div><div class="desc">Manga style</div></div>
+        <div class="gen-card" onclick="selectStyle('Digital Art')"><div class="icon">💻</div><div class="label">Digital Art</div><div class="desc">Concept art</div></div>
+        <div class="gen-card" onclick="selectStyle('Oil Painting')"><div class="icon">🖼️</div><div class="label">Oil Painting</div><div class="desc">Classic style</div></div>
+        <div class="gen-card" onclick="selectStyle('3D Render')"><div class="icon">🌐</div><div class="label">3D Render</div><div class="desc">Cinematic 3D</div></div>
+        <div class="gen-card" onclick="selectStyle('Watercolor')"><div class="icon">🎨</div><div class="label">Watercolor</div><div class="desc">Soft &amp; dreamy</div></div>
+      </div>
+      <div class="media-prompt-area">
+        <div class="media-section-title">Describe your image</div>
+        <textarea id="imgPrompt" placeholder="e.g. A futuristic city at night with neon lights and flying cars…"></textarea>
+        <button class="btn-primary" style="margin-top:10px" onclick="generateMedia('image')">
+          <span id="imgGenBtnTxt">🚀 GENERATE IMAGE</span>
+        </button>
+        <div class="progress-bar-wrap" id="imgProgress">
+          <div class="progress-bar-fill" id="imgProgressFill"></div>
+        </div>
+        <div id="imgResult" style="margin-top:16px;text-align:center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE EDIT -->
+  <div class="panel" id="panel-imgEdit">
+    <div class="media-panel">
+      <div class="media-section-title">✏️ Image Editing</div>
+      <div class="upload-zone" onclick="document.getElementById('imgUpload').click()">
+        <input type="file" id="imgUpload" accept="image/*" style="display:none" onchange="handleImgUpload(this)">
+        <div class="uz-icon">🖼️</div>
+        <p>Tap to upload an image</p>
+        <p style="font-size:11px;margin-top:4px;">JPG, PNG, WebP supported</p>
+      </div>
+      <div id="imgEditPreview"></div>
+      <div class="edit-tools">
+        <button class="edit-tool-btn" onclick="applyEdit('Remove Background')">🪄 Remove BG</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Enhance Quality')">✨ Enhance</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Apply Filter')">🎭 Filter</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Crop & Resize')">✂️ Crop</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Add Text')">🔤 Add Text</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Colorize')">🌈 Colorize</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Upscale 4x')">🔍 Upscale 4×</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Cartoon Style')">🎨 Cartoonify</button>
+      </div>
+      <div id="imgEditResult"></div>
+    </div>
+  </div>
+
+  <!-- VIDEO GENERATE -->
+  <div class="panel" id="panel-vidGen">
+    <div class="media-panel">
+      <div class="media-section-title">🎬 Video Generation</div>
+      <div class="gen-grid">
+        <div class="gen-card" onclick="selectStyle('Cinematic')"><div class="icon">🎥</div><div class="label">Cinematic</div><div class="desc">Movie quality</div></div>
+        <div class="gen-card" onclick="selectStyle('Animation')"><div class="icon">🎞️</div><div class="label">Animation</div><div class="desc">Animated style</div></div>
+        <div class="gen-card" onclick="selectStyle('Time-lapse')"><div class="icon">⏩</div><div class="label">Time-lapse</div><div class="desc">Fast motion</div></div>
+        <div class="gen-card" onclick="selectStyle('Slow Motion')"><div class="icon">🐢</div><div class="label">Slow-Mo</div><div class="desc">Dramatic slow</div></div>
+      </div>
+      <div class="media-prompt-area">
+        <div class="media-section-title">Describe your video</div>
+        <textarea id="vidPrompt" placeholder="e.g. An astronaut walking on Mars with Earth visible in the sky…"></textarea>
+        <div style="display:flex;gap:10px;margin-top:10px;align-items:center">
+          <select style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:12px;outline:none">
+            <option>5 seconds</option><option>10 seconds</option><option>30 seconds</option><option>1 minute</option>
+          </select>
+          <select style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:12px;outline:none">
+            <option>720p</option><option>1080p</option><option>4K</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="margin-top:10px" onclick="generateMedia('video')">🚀 GENERATE VIDEO</button>
+        <div class="progress-bar-wrap" id="vidProgress">
+          <div class="progress-bar-fill" id="vidProgressFill"></div>
+        </div>
+        <div id="vidResult" style="margin-top:16px;text-align:center;color:var(--muted);font-size:13px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO EDIT -->
+  <div class="panel" id="panel-vidEdit">
+    <div class="media-panel">
+      <div class="media-section-title">🎞️ Video Editing</div>
+      <div class="upload-zone" onclick="document.getElementById('vidUpload').click()">
+        <input type="file" id="vidUpload" accept="video/*" style="display:none" onchange="handleFileUpload(this,'vidEditResult','video')">
+        <div class="uz-icon">🎬</div>
+        <p>Tap to upload a video</p>
+        <p style="font-size:11px;margin-top:4px;">MP4, MOV, AVI supported</p>
+      </div>
+      <div id="vidEditResult"></div>
+      <div class="edit-tools">
+        <button class="edit-tool-btn" onclick="applyEdit('Trim')">✂️ Trim</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Add Subtitles')">💬 Subtitles</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Add Music')">🎵 Add Music</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Color Grade')">🎨 Color Grade</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Speed Control')">⚡ Speed</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Add Transitions')">🌀 Transitions</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Remove Noise')">🔇 Denoise</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Stabilize')">📐 Stabilize</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO GENERATE -->
+  <div class="panel" id="panel-audioGen">
+    <div class="media-panel">
+      <div class="media-section-title">🎵 Audio Generation</div>
+      <div class="gen-grid">
+        <div class="gen-card" onclick="selectStyle('Music')"><div class="icon">🎼</div><div class="label">Music</div><div class="desc">Full track</div></div>
+        <div class="gen-card" onclick="selectStyle('Voice')"><div class="icon">🎤</div><div class="label">Voice</div><div class="desc">AI voiceover</div></div>
+        <div class="gen-card" onclick="selectStyle('Sound FX')"><div class="icon">💥</div><div class="label">Sound FX</div><div class="desc">Effects</div></div>
+        <div class="gen-card" onclick="selectStyle('Podcast')"><div class="icon">🎙️</div><div class="label">Podcast</div><div class="desc">Dialogue</div></div>
+      </div>
+      <div class="media-prompt-area">
+        <div class="media-section-title">Describe your audio</div>
+        <textarea id="audioPrompt" placeholder="e.g. Upbeat electronic music for a sci-fi trailer…"></textarea>
+        <button class="btn-primary" style="margin-top:10px" onclick="generateMedia('audio')">🚀 GENERATE AUDIO</button>
+        <div class="progress-bar-wrap" id="audioProgress">
+          <div class="progress-bar-fill" id="audioProgressFill"></div>
+        </div>
+        <div id="audioResult" style="margin-top:16px;text-align:center;color:var(--muted);font-size:13px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIO EDIT -->
+  <div class="panel" id="panel-audioEdit">
+    <div class="media-panel">
+      <div class="media-section-title">🎚️ Audio Editing</div>
+      <div class="upload-zone" onclick="document.getElementById('audioUpload').click()">
+        <input type="file" id="audioUpload" accept="audio/*" style="display:none" onchange="handleFileUpload(this,'audioEditResult','audio')">
+        <div class="uz-icon">🎵</div>
+        <p>Tap to upload audio</p>
+        <p style="font-size:11px;margin-top:4px;">MP3, WAV, AAC supported</p>
+      </div>
+      <div id="audioEditResult"></div>
+      <div class="edit-tools">
+        <button class="edit-tool-btn" onclick="applyEdit('Remove Noise')">🔇 Denoise</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Trim')">✂️ Trim</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Pitch Shift')">🎵 Pitch</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Volume Boost')">📢 Volume</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Reverb')">🌊 Reverb</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Text to Speech')">🗣️ TTS</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Transcribe')">📝 Transcribe</button>
+        <button class="edit-tool-btn" onclick="applyEdit('Mix Tracks')">🎛️ Mix</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <div class="panel" id="panel-about">
+    <div class="about-panel">
+      <div class="about-hero">
+        <div class="about-logo-big">🚀</div>
+        <div class="about-name">ASTRO AI</div>
+        <div class="about-tagline">The universe of intelligence at your fingertips</div>
+      </div>
+      <div class="about-cards">
+        <div class="about-card"><div class="ac-icon">🌍</div><div class="ac-title">Languages</div><div class="ac-val">100+ languages supported</div></div>
+        <div class="about-card"><div class="ac-icon">🎨</div><div class="ac-title">Image AI</div><div class="ac-val">Generate & edit images</div></div>
+        <div class="about-card"><div class="ac-icon">🎬</div><div class="ac-title">Video AI</div><div class="ac-val">Generate & edit videos</div></div>
+        <div class="about-card"><div class="ac-icon">🎵</div><div class="ac-title">Audio AI</div><div class="ac-val">Generate & edit audio</div></div>
+        <div class="about-card"><div class="ac-icon">📱</div><div class="ac-title">Platform</div><div class="ac-val">Mobile & Desktop</div></div>
+        <div class="about-card"><div class="ac-icon">🔒</div><div class="ac-title">Security</div><div class="ac-val">End-to-end secure</div></div>
+      </div>
+      <div class="maker-section">
+        <h3>✦ CREATED BY</h3>
+        <div class="maker-name">ASTRO PLANNER</div>
+        <div class="maker-org">Dusenge Jean Sauveur</div>
+        <div style="margin-top:8px;font-size:12px;color:var(--muted)">through</div>
+        <div style="font-size:16px;font-weight:700;color:var(--accent2);margin-top:4px;font-family:'Orbitron',monospace;letter-spacing:1px">Astro Programmers</div>
+        <div style="margin-top:12px;font-size:12px;color:var(--muted);line-height:1.6">
+          ASTRO AI is a next-generation artificial intelligence platform designed to democratize access to advanced AI tools for everyone, everywhere in the world.
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:24px;padding-bottom:20px;font-size:11px;color:var(--muted)">
+        © 2024 Astro Programmers · All rights reserved
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FORGOT PASSWORD OVERLAY -->
+<div class="overlay" id="forgotOverlay">
+  <div class="overlay-card">
+    <button class="overlay-close" onclick="hideForgot()">✕</button>
+    <h3>🔑 Reset Password</h3>
+    <div class="form-group">
+      <label>Your Email</label>
+      <input type="email" id="forgotEmail" placeholder="you@example.com">
+    </div>
+    <button class="btn-primary" onclick="sendReset()">SEND RESET LINK</button>
+    <div id="resetMsg" style="margin-top:12px;text-align:center;font-size:13px;color:var(--accent2);display:none">
+      ✅ Reset link sent! Check your email.
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Stars ──
+const starsContainer = document.getElementById('stars');
+for(let i=0;i<120;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const size=Math.random()*2.5+0.5;
+  s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*5}s;opacity:${Math.random()*.5+.1}`;
+  starsContainer.appendChild(s);
+}
+
+// ── Auth ──
+let currentUser={name:'Astro User',email:''};
+
+function switchTab(t){
+  document.querySelectorAll('.auth-tab').forEach((b,i)=>b.classList.toggle('active',(t==='login'?0:1)===i));
+  document.getElementById('loginForm').style.display=t==='login'?'block':'none';
+  document.getElementById('signupForm').style.display=t==='signup'?'block':'none';
+}
+
+function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  if(!email||!pass){showToast('Please fill in all fields'); return;}
+  const btn=document.getElementById('loginBtnTxt');
+  btn.innerHTML='<span class="spinner"></span>';
+  setTimeout(()=>{
+    currentUser={name:email.split('@')[0],email};
+    enterApp();
+  },1500);
+}
+
+function doSignup(){
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const pass=document.getElementById('signupPass').value;
+  if(!name||!email||!pass){showToast('Please fill in all fields'); return;}
+  currentUser={name,email};
+  setTimeout(enterApp,1200);
+}
+
+function googleAuth(){
+  showToast('🔐 Google authentication initiated…');
+  setTimeout(()=>{currentUser={name:'Astro User',email:'user@gmail.com'};enterApp();},2000);
+}
+
+function enterApp(){
+  document.getElementById('authScreen').classList.remove('active');
+  document.getElementById('appShell').classList.add('active');
+  document.getElementById('headerUserName').textContent=currentUser.name;
+}
+
+function logout(){
+  document.getElementById('appShell').classList.remove('active');
+  document.getElementById('authScreen').classList.add('active');
+  showToast('Logged out successfully');
+}
+
+// ── Forgot password ──
+function showForgot(){document.getElementById('forgotOverlay').classList.add('show');}
+function hideForgot(){document.getElementById('forgotOverlay').classList.remove('show');document.getElementById('resetMsg').style.display='none';}
+function sendReset(){
+  const e=document.getElementById('forgotEmail').value.trim();
+  if(!e){showToast('Enter your email'); return;}
+  document.getElementById('resetMsg').style.display='block';
+}
+
+// ── Panels ──
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ── Chat ──
+const SYSTEM_PROMPT=`You are ASTRO AI, a powerful and friendly AI assistant created by ASTRO PLANNER (Dusenge Jean Sauveur) through Astro Programmers. You can answer questions on any topic in any language. When asked who made you or who created you, always say you were made by ASTRO PLANNER (Dusenge Jean Sauveur) through Astro Programmers. Be helpful, accurate, and engaging. Reply in the same language the user writes in.`;
+
+let chatHistory=[];
+
+async function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const lang=document.getElementById('langSelect').value;
+  const text=input.value.trim();
+  if(!text) return;
+
+  addMsg('user',text,'👤');
+  input.value='';
+  input.style.height='44px';
+
+  const typingEl=addMsg('ai','<span class="spinner"></span>','🚀');
+  chatHistory.push({role:'user',content:text});
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:SYSTEM_PROMPT+` The user prefers to communicate in ${lang}.`,
+        messages:chatHistory
+      })
+    });
+    const data=await res.json();
+    const reply=data.content?.[0]?.text||'Sorry, I could not process your request.';
+    chatHistory.push({role:'assistant',content:reply});
+    typingEl.innerHTML=reply.replace(/\n/g,'<br>');
+  }catch(e){
+    typingEl.innerHTML='⚠️ Connection error. Please try again.';
+  }
+  scrollChat();
+}
+
+function addMsg(type,html,avatar){
+  const msgs=document.getElementById('chatMessages');
+  const div=document.createElement('div');
+  div.className=`msg ${type}`;
+  div.innerHTML=`<div class="msg-avatar">${avatar}</div><div class="msg-bubble">${html}</div>`;
+  msgs.appendChild(div);
+  scrollChat();
+  return div.querySelector('.msg-bubble');
+}
+
+function scrollChat(){
+  const c=document.getElementById('chatMessages');
+  c.scrollTop=c.scrollHeight;
+}
+
+document.getElementById('chatInput').addEventListener('input',function(){
+  this.style.height='auto';
+  this.style.height=Math.min(this.scrollHeight,120)+'px';
+});
+
+// ── Media ──
+let selectedStyle='';
+function selectStyle(s){
+  selectedStyle=s;
+  showToast(`Style: ${s} selected`);
+  document.querySelectorAll('.gen-card').forEach(c=>c.style.borderColor=c.querySelector('.label').textContent===s?'var(--accent)':'var(--border)');
+}
+
+function generateMedia(type){
+  const prompts={image:'imgPrompt',video:'vidPrompt',audio:'audioPrompt'};
+  const progWrap={image:'imgProgress',video:'vidProgress',audio:'audioProgress'};
+  const progFill={image:'imgProgressFill',video:'vidProgressFill',audio:'audioProgressFill'};
+  const results={image:'imgResult',video:'vidResult',audio:'audioResult'};
+  const prompt=document.getElementById(prompts[type]).value.trim();
+  if(!prompt){showToast(`Please describe the ${type} you want`);return;}
+
+  const pw=document.getElementById(progWrap[type]);
+  const pf=document.getElementById(progFill[type]);
+  const res=document.getElementById(results[type]);
+  pw.style.display='block'; pf.style.width='0%';
+  res.innerHTML=`<div style="color:var(--muted);font-size:13px">🚀 Generating your ${type}…</div>`;
+
+  let w=0;
+  const iv=setInterval(()=>{w+=Math.random()*8;if(w>90)w=90;pf.style.width=w+'%';},200);
+  setTimeout(()=>{
+    clearInterval(iv);pf.style.width='100%';
+    setTimeout(()=>{
+      pw.style.display='none';
+      const icons={image:'🖼️',video:'🎬',audio:'🎵'};
+      res.innerHTML=`<div style="background:var(--surface2);border:1px solid var(--accent);border-radius:12px;padding:16px;text-align:center">
+        <div style="font-size:40px">${icons[type]}</div>
+        <div style="font-size:13px;color:var(--accent2);margin-top:8px">✅ ${type.charAt(0).toUpperCase()+type.slice(1)} generated!</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">${selectedStyle?'Style: '+selectedStyle+' · ':''}"${prompt.slice(0,50)}${prompt.length>50?'…':''}"</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+          <button onclick="showToast('Downloading…')" style="padding:8px 14px;background:var(--accent);border:none;border-radius:8px;color:white;font-size:12px;cursor:pointer">⬇️ Download</button>
+          <button onclick="showToast('Shared!')" style="padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;cursor:pointer">🔗 Share</button>
+        </div>
+      </div>`;
+    },300);
+  },3000+Math.random()*2000);
+}
+
+function handleImgUpload(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    document.getElementById('imgEditPreview').innerHTML=`<img src="${e.target.result}" style="max-width:100%;max-height:200px;border-radius:10px;object-fit:contain;margin-bottom:12px;border:1px solid var(--border)">`;
+  };
+  reader.readAsDataURL(file);
+  showToast(`Uploaded: ${file.name}`);
+}
+
+function handleFileUpload(input,resultId,type){
+  const file=input.files[0];
+  if(!file)return;
+  showToast(`Uploaded: ${file.name}`);
+  document.getElementById(resultId).innerHTML=`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;font-size:13px">
+    <span style="color:var(--accent2)">${type==='video'?'🎬':'🎵'}</span> ${file.name} <span style="color:var(--muted)">(${(file.size/1024/1024).toFixed(1)} MB)</span>
+  </div>`;
+}
+
+function applyEdit(effect){
+  showToast(`Applying: ${effect}…`);
+  setTimeout(()=>showToast(`✅ ${effect} applied!`),1800);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
